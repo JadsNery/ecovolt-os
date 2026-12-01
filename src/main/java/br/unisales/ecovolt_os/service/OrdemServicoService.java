@@ -9,6 +9,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.unisales.ecovolt_os.datastructures.HeapPrioridadeOS;
 import br.unisales.ecovolt_os.model.Bicicleta;
 import br.unisales.ecovolt_os.model.ItemOrdemServico;
 import br.unisales.ecovolt_os.model.Mecanico;
@@ -144,5 +145,14 @@ public class OrdemServicoService {
                 .map(ItemOrdemServico::calcularSubtotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         os.setValorTotalGeral(total);
+    }
+    public List<OrdemServico> listarAbertasPorPrioridade() {
+    HeapPrioridadeOS heap = new HeapPrioridadeOS();
+    for (OrdemServico os : ordemServicoRepository.findAll()) {
+        if (os.getStatus() != StatusOS.CONCLUIDA) {
+            heap.inserir(os);
+        }
+    }
+    return heap.listarPorPrioridade();
     }
 }
